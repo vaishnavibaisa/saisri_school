@@ -1,3 +1,4 @@
+
 # Srisai Model School Management Web Application
 
 ## Tech Stack
@@ -10,3 +11,5 @@
 2. Configure `.env` with your `DATABASE_URL`.
 3. Run database migrations: `npx prisma db push`
 4. Start development server: `npm run dev`
+
+# saisri_school
