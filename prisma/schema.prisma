@@ -1,0 +1,133 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  username      String   @unique
+  passwordHash  String
+  role          String   // STUDENT, TEACHER, ADMIN1, ADMIN2, ADMIN3, ADMIN4
+  isActive      Boolean  @default(true)
+  admissionNo  String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+
+model WebsiteContent {
+  id        String   @id @default(cuid())
+  section   String   @unique // e.g., 'who', 'mission', 'management'
+  title     String
+  content   String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+model GalleryPhoto {
+  id          String   @id @default(cuid())
+  title       String   // e.g. "Annual Day Celebration 2026"
+  eventGroup  String   // e.g. "Annual Day Celebration" (used to group all years together)
+  year        String   // e.g. "2026", "2025", "2024"
+  category    String   // e.g. "Cultural", "Sports"
+  imageUrl    String   // URL of the uploaded picture
+  uploadedAt  DateTime @default(now())
+}
+model Student {
+  id           String   @id @default(cuid())
+  admissionNo  String   @unique
+  firstName    String
+  lastName     String
+  class        String
+  section      String
+  parentPhone  String
+  feePayments  FeePayment[]
+  examResults  ExamResult[]
+  attendances  Attendance[]
+}
+
+model Teacher {
+  id          String   @id @default(cuid())
+  employeeId  String   @unique
+  name        String
+  subject     String
+  email       String   @unique
+  phone       String
+  assignedClasses String[] @default([])
+  createdAt   DateTime @default(now())
+}
+model Notification {
+  id        String   @id @default(cuid())
+  message   String
+  target    String
+  createdAt DateTime @default(now())
+}
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  date        String
+  category    String   @default("General")
+  description String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+
+model FeeStructure {
+  id          String   @id @default(cuid())
+  className   String   @unique
+  tuitionFee  Int
+  busFee      Int      @default(0)
+  totalAnnual Int
+  updatedAt   DateTime @updatedAt
+}
+
+model FeePayment {
+  id          String   @id @default(cuid())
+  receiptNo   String   @unique
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amountPaid  Int
+  paymentMode String   @default("UPI")
+  term        String   @default("Term 1")
+  remarks     String   @default("")
+  paidAt      DateTime @default(now())
+}
+model ExamResult {
+  id            String   @id @default(cuid())
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  examName      String
+  subject       String
+  marksObtained Float
+  maxMarks      Float
+  percentage    Float
+  grade         String
+  remarks       String   @default("")
+  createdAt     DateTime @default(now())
+}
+model TimetableSlot {
+  id          String   @id @default(cuid())
+  className   String
+  section     String
+  dayOfWeek   String
+  period      String
+  subject     String
+  teacherName String
+  createdAt   DateTime @default(now())
+
+  @@unique([className, section, dayOfWeek, period])
+}
+model Attendance {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      String
+  status    String   @default("Present")
+  markedBy  String   @default("Admin 4")
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, date])
+}
